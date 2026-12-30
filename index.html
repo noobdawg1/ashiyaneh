@@ -124,7 +124,7 @@ function home(){
  $('app').innerHTML=h;
 }
 function soon(n){toast('بخش «'+n+'» در مرحله‌های بعد ساخته می‌شود')}
-function go(p){$('menu').style.display='none';({home:home,settings:settings,backup:backup,about:about,eggs:eggs,birds:birds,reports:reports,bcount:bcount,drugs:drugs,guide:guide,wh:wh,feed:feed,drev:drev,wsum:wsum,weekly:weekly,charts:cmp,cmp:cmp,sales:function(){ED=null;ET=S.salons+1;eggs()},sg:sg,daily:daily,sell:sell,dpur:dpur,inp:inp,slFill:slFill,hat:hat})[p]();window.scrollTo(0,0)}
+function go(p){$('menu').style.display='none';({home:home,settings:settings,backup:backup,about:about,eggs:eggs,birds:birds,reports:reports,bcount:bcount,drugs:drugs,guide:guide,wh:wh,feed:feed,drev:drev,wsum:wsum,weekly:weekly,charts:cmp,cmp:cmp,sales:function(){ED=null;ET=S.salons+1;eggs()},sg:sg,daily:daily,sell:sell,dpur:dpur,inp:inp,slFill:slFill,hat:hat,mat:mat})[p]();window.scrollTo(0,0)}
 function settings(){
  window._rb=null;title('تنظیمات دوره');
  var h='<div class="card"><h2>مشخصات</h2>'
@@ -493,7 +493,7 @@ function weekOf(d){return Math.floor((S.ageDays+daysBetween(parseJ(S.startDate),
 function reports(){
  title('گزارش‌ها');if(!RF){RF=addDays(todayJ(),-6);RT=todayJ()}
  var tile=function(p,ic,t,d){return '<button onclick="'+p+'">'+ic+' '+t+'<small>'+d+'</small></button>'};
- var h='<div class="card"><h2>گزارش‌های آماده</h2><div class="big">'+tile('go(\'daily\')','🗓','جدول روزانه','همه‌ی شاخص‌ها، کل گله یا هر سالن')+tile('go(\'hat\')','🐣','جوجه‌آوری','ارسال، جوجه و درصد هفتگی')+tile('go(\'sg\')','🧾','فروش و هدیه','به تفکیک خریدار و گیرنده')+tile('go(\'cmp\')','📈','نمودار و مقایسه','با استاندارد نژاد')+tile('WR=null;go(\'wsum\')','🌽','خرید و مصرف','هر هفته: دان، دارو، مکمل، شوینده')+tile('go(\'sell\')','🚚','خرید از فروشنده‌ها','فروشنده، راننده، اقلام')+'</div></div>'
+ var h='<div class="card"><h2>گزارش‌های آماده</h2><div class="big">'+tile('go(\'daily\')','🗓','جدول روزانه','همه‌ی شاخص‌ها، کل گله یا هر سالن')+tile('go(\'hat\')','🐣','جوجه‌آوری','ارسال، جوجه و درصد هفتگی')+tile('go(\'mat\')','📊','مصرف هر ماده','هفته‌به‌هفته: دان، دارو، شوینده')+tile('go(\'sg\')','🧾','فروش و هدیه','به تفکیک خریدار و گیرنده')+tile('go(\'cmp\')','📈','نمودار و مقایسه','با استاندارد نژاد')+tile('WR=null;go(\'wsum\')','🌽','خرید و مصرف','هر هفته: دان، دارو، مکمل، شوینده')+tile('go(\'sell\')','🚚','خرید از فروشنده‌ها','فروشنده، راننده، اقلام')+'</div></div>'
  +'<div class="card"><h2>گزارش خلاصه‌ی یک بازه</h2><div class="row"><div><label>از</label><input id="rf" value="'+fa(RF)+'"></div><div><label>تا</label><input id="rt" value="'+fa(RT)+'"></div></div>'
  +'<div class="tabs" style="margin-top:8px;flex-wrap:wrap"><button onclick="rq(\'week\')">هفته‌ی جاری</button><button onclick="rq(\'7\')">۷ روز اخیر</button><button onclick="rq(\'rear\')">دوره‌ی پرورش</button><button onclick="rq(\'prod\')">دوره‌ی تولید</button><button onclick="rq(\'all\')">کل دوره</button></div>'
  +'<button class="btn" onclick="rGo()">نمایش گزارش</button></div><div id="rout"></div>';
@@ -789,6 +789,40 @@ function hat(){
  h+='<button class="btn" onclick="domCsv(\'hatch\')">ذخیره‌ی خروجی (برای اکسل)</button><button class="btn sec" onclick="hatPrint()">چاپ A4</button>';
  $('app').innerHTML=h;window._HT=h}
 function hatPrint(){var pa=$('printarea');pa.className='';pa.innerHTML='<h2 style="text-align:center">'+fnLogo(34)+esc(S.farmName)+'</h2><h3 style="text-align:center">گزارش جوجه‌آوری و ارسال‌ها</h3>'+window._HT.replace(/<button[^>]*>[^<]*<\/button>/g,'').replace(/<input[^>]*value="([^"]*)"[^>]*>/g,'$1');window.print()}
+
+// ---------- مصرف هر ماده، هفته‌به‌هفته ----------
+var MAT=null,MW=null;
+function matRows(it,w0,w1){
+ var rows=[],cum=0;
+ for(var w=w0;w<=w1;w++){var rg=whRange(w),r;
+  if(it.k==='feed'){var c=whCalc(w,'fm')[it.id],cb=whCalc(w,'wb')[it.id];if(!c)continue;cum+=c.use;r={w:w,rg:rg,open:c.open,inn:c.inn,inW:cb.inn,use:c.use,end:c.end,cum:cum,flag:0}}
+  else{var inn=0,use=0,flag=0,end=0,open=0;S.dpur.forEach(function(x){if(x.item!==it.id)return;if(x.d<rg[0])open+=x.q;if(x.d<=rg[1])end+=x.q;if(x.t==='in'&&x.d>=rg[0]&&x.d<=rg[1])inn+=x.q});
+   S.drugs.forEach(function(e){if(e.item!==it.id)return;if(e.d<rg[0])open-=(e.amt||0);if(e.d<=rg[1])end-=(e.amt||0);if(e.d>=rg[0]&&e.d<=rg[1]){if(e.amt!=null)use+=e.amt;else flag++}});
+   cum+=use;r={w:w,rg:rg,open:open,inn:inn,inW:null,use:use,end:end,cum:cum,flag:flag}}
+  rows.push(r)}
+ return rows}
+function matPick(k,id){MAT={k:k,id:id};MW=null;mat()}
+function matFind(){if(!MAT)return null;return catAll().filter(function(x){return x.k===MAT.k&&x.id===MAT.id})[0]||null}
+function matSearch(v){var r=catSearch(v,8),e=$('matres');if(!e)return;e.innerHTML=r.length?r.map(function(x){return '<button class="btn sec" style="margin:2px 0;text-align:right" onclick="matPick(\''+x.k+'\',\''+x.id+'\')">'+esc(x.name)+(x.code?' <small>'+fa(x.code)+'</small>':'')+'</button>'}).join(''):(v?'<div class="hint">موردی پیدا نشد.</div>':'')}
+function mat(){
+ title('مصرف هر ماده (هفته‌به‌هفته)');var it=matFind(),cw=Math.max(1,whWeekOfDate(todayJ()));
+ var opts='<option value="">— انتخاب از فهرست —</option>'+[['feed','مواد اولیه‌ی دان'],['drug','دارو و مکمل'],['det','شوینده و ضدعفونی']].map(function(g){return '<optgroup label="'+g[1]+'">'+catAll().filter(function(x){return x.cat===g[0]}).sort(function(a,b){return a.name<b.name?-1:1}).map(function(x){return '<option value="'+x.k+'|'+x.id+'"'+(it&&it.id===x.id&&it.k===x.k?' selected':'')+'>'+esc(x.name)+'</option>'}).join('')+'</optgroup>'}).join('');
+ var h='<div class="card"><input placeholder="🔎 نام یا کد کالا (مثلاً ترئونین)" oninput="matSearch(this.value)"><div id="matres"></div><select onchange="if(this.value){var p=this.value.split(\'|\');matPick(p[0],p[1])}">'+opts+'</select></div>';
+ if(!it){$('app').innerHTML=h+'<div class="hint">یک ماده را انتخاب کنید تا مصرف، خرید و موجودی هر هفته‌اش را ببینید.</div>';window._MT=null;return}
+ var all=matRows(it,1,cw).filter(function(r){return r.inn||r.use||r.flag});
+ var first=all.length?all[0].w:1;if(!MW||MW[0]<first&&false)MW=[first,cw];
+ var rows=matRows(it,MW[0],MW[1]),tot=0,nn=0,mx=null,ti=0;rows.forEach(function(r){tot+=r.use;ti+=r.inn;if(r.use)nn++;if(!mx||r.use>mx.use)mx=r});
+ var last4=rows.slice(-4),a4=last4.length?last4.reduce(function(t,r){return t+r.use},0)/last4.length:0,U=it.unit||'';
+ var f=function(x){return fa(Math.round(x*100)/100)};
+ h+='<div class="card"><h2>'+esc(it.name)+' <small>'+esc(U)+(it.code?' — کد '+fa(it.code):'')+'</small></h2><div class="row"><div><label>از هفته‌ی انبار</label><input id="mw0" inputmode="numeric" value="'+fa(MW[0])+'"></div><div><label>تا هفته‌ی انبار</label><input id="mw1" inputmode="numeric" value="'+fa(MW[1])+'"></div></div><div class="tabs" style="margin-top:8px;flex-wrap:wrap"><button onclick="MW=['+first+','+cw+'];mat()">همه‌ی هفته‌ها</button><button onclick="MW=['+Math.max(1,cw-3)+','+cw+'];mat()">۴ هفته‌ی اخیر</button><button onclick="MW=['+Math.max(1,whWeekOfDate(prodStartEff()||S.wh.cfg.start))+','+cw+'];mat()">دوره‌ی تولید</button></div><button class="btn" onclick="MW=[parseInt(en($(\'mw0\').value),10)||1,parseInt(en($(\'mw1\').value),10)||'+cw+'];mat()">نمایش</button></div>'
+ +'<div class="card"><div class="sum"><div><b>'+f(tot)+'</b><span>جمع مصرف ('+esc(U)+')</span></div><div><b>'+f(rows.length?tot/rows.length:0)+'</b><span>میانگین هفتگی</span></div><div><b>'+f(ti)+'</b><span>جمع خرید</span></div></div><div class="hint">میانگین ۴ هفته‌ی آخر: '+f(a4)+(mx&&mx.use?' — بیشترین مصرف: هفته‌ی '+fa(mx.w)+' ('+f(mx.use)+')':'')+'</div>'
+ +(rows.some(function(r){return r.flag})?'<div class="warn">در بعضی هفته‌ها مصرف ثبت شده ولی مقدارش مشخص نیست (ردیف‌های «نیاز به بررسی»). این مصرف‌ها در جمع نیامده‌اند.</div>':'')+'</div>';
+ h+='<div class="card eg"><h2>جدول هفتگی</h2><div style="overflow-x:auto"><table><tr><th>هفته</th><th>از تاریخ</th><th>اول هفته</th><th>خرید</th>'+(it.k==='feed'?'<th>خرید (بارنامه)</th>':'')+'<th>مصرف</th><th>مصرف روزانه</th><th>پایان هفته</th><th>مصرف تجمعی</th></tr>'
+ +rows.map(function(r){return '<tr><td>'+fa(r.w)+'</td><td style="font-size:12px">'+fa(r.rg[0].slice(5))+'</td><td>'+f(r.open)+'</td><td>'+(r.inn?f(r.inn):'—')+'</td>'+(it.k==='feed'?'<td>'+(r.inW?f(r.inW):'—')+'</td>':'')+'<td><b>'+(r.use?f(r.use):'—')+'</b>'+(r.flag?' <small class="bad">+'+fa(r.flag)+' بررسی</small>':'')+'</td><td>'+(r.use?f(r.use/7):'—')+'</td><td class="'+(r.end<0?'bad':'')+'">'+f(r.end)+'</td><td>'+f(r.cum)+'</td></tr>'}).join('')+'</table></div></div>';
+ h+=lineChart('مصرف هفتگی '+it.name,rows.filter(function(r){return r.use}).map(function(r){return[r.w,r.use]}),[],1);
+ h+='<button class="btn" onclick="domCsv(\'material-weekly\')">ذخیره‌ی خروجی (برای اکسل)</button><button class="btn sec" onclick="matPrint()">چاپ A4</button>';
+ $('app').innerHTML=h;window._MT=h}
+function matPrint(){if(!window._MT)return;var pa=$('printarea');pa.className='';var it=matFind();pa.innerHTML='<h2 style="text-align:center">'+fnLogo(34)+esc(S.farmName)+'</h2><h3 style="text-align:center">مصرف هفتگی — '+esc(it?it.name:'')+'</h3>'+window._MT.replace(/<button[^>]*>[^<]*<\/button>/g,'').replace(/<select[\s\S]*?<\/select>/g,'').replace(/<input[^>]*value="([^"]*)"[^>]*>/g,'$1').replace(/<input[^>]*>/g,'');window.print()}
 function whWeekOfDate(d){return Math.floor(daysBetween(parseJ(S.wh.cfg.start),parseJ(d))/7)+1}
 function whRange(w){var f=addDays(S.wh.cfg.start,(w-1)*7);return[f,addDays(f,6)]}
 function whCanEdit(w){if(S.role==='audit')return false;if(S.role==='admin')return true;var c=whWeekOfDate(todayJ());return w>=c-1}
