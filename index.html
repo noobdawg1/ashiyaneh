@@ -124,7 +124,7 @@ function home(){
  $('app').innerHTML=h;
 }
 function soon(n){toast('بخش «'+n+'» در مرحله‌های بعد ساخته می‌شود')}
-function go(p){$('menu').style.display='none';({home:home,settings:settings,backup:backup,about:about,eggs:eggs,birds:birds,reports:reports,bcount:bcount,drugs:drugs,guide:guide,wh:wh,feed:feed,drev:drev,wsum:wsum,weekly:weekly,charts:cmp,cmp:cmp,sales:function(){ED=null;ET=S.salons+1;eggs()},sg:sg,daily:daily,sell:sell,dpur:dpur,inp:inp,slFill:slFill})[p]();window.scrollTo(0,0)}
+function go(p){$('menu').style.display='none';({home:home,settings:settings,backup:backup,about:about,eggs:eggs,birds:birds,reports:reports,bcount:bcount,drugs:drugs,guide:guide,wh:wh,feed:feed,drev:drev,wsum:wsum,weekly:weekly,charts:cmp,cmp:cmp,sales:function(){ED=null;ET=S.salons+1;eggs()},sg:sg,daily:daily,sell:sell,dpur:dpur,inp:inp,slFill:slFill,hat:hat})[p]();window.scrollTo(0,0)}
 function settings(){
  window._rb=null;title('تنظیمات دوره');
  var h='<div class="card"><h2>مشخصات</h2>'
@@ -493,7 +493,7 @@ function weekOf(d){return Math.floor((S.ageDays+daysBetween(parseJ(S.startDate),
 function reports(){
  title('گزارش‌ها');if(!RF){RF=addDays(todayJ(),-6);RT=todayJ()}
  var tile=function(p,ic,t,d){return '<button onclick="'+p+'">'+ic+' '+t+'<small>'+d+'</small></button>'};
- var h='<div class="card"><h2>گزارش‌های آماده</h2><div class="big">'+tile('go(\'daily\')','🗓','جدول روزانه','همه‌ی شاخص‌ها، کل گله یا هر سالن')+tile('go(\'sg\')','🧾','فروش و هدیه','به تفکیک خریدار و گیرنده')+tile('go(\'cmp\')','📈','نمودار و مقایسه','با استاندارد نژاد')+tile('WR=null;go(\'wsum\')','🌽','خرید و مصرف','هر هفته: دان، دارو، مکمل، شوینده')+tile('go(\'sell\')','🚚','خرید از فروشنده‌ها','فروشنده، راننده، اقلام')+'</div></div>'
+ var h='<div class="card"><h2>گزارش‌های آماده</h2><div class="big">'+tile('go(\'daily\')','🗓','جدول روزانه','همه‌ی شاخص‌ها، کل گله یا هر سالن')+tile('go(\'hat\')','🐣','جوجه‌آوری','ارسال، جوجه و درصد هفتگی')+tile('go(\'sg\')','🧾','فروش و هدیه','به تفکیک خریدار و گیرنده')+tile('go(\'cmp\')','📈','نمودار و مقایسه','با استاندارد نژاد')+tile('WR=null;go(\'wsum\')','🌽','خرید و مصرف','هر هفته: دان، دارو، مکمل، شوینده')+tile('go(\'sell\')','🚚','خرید از فروشنده‌ها','فروشنده، راننده، اقلام')+'</div></div>'
  +'<div class="card"><h2>گزارش خلاصه‌ی یک بازه</h2><div class="row"><div><label>از</label><input id="rf" value="'+fa(RF)+'"></div><div><label>تا</label><input id="rt" value="'+fa(RT)+'"></div></div>'
  +'<div class="tabs" style="margin-top:8px;flex-wrap:wrap"><button onclick="rq(\'week\')">هفته‌ی جاری</button><button onclick="rq(\'7\')">۷ روز اخیر</button><button onclick="rq(\'rear\')">دوره‌ی پرورش</button><button onclick="rq(\'prod\')">دوره‌ی تولید</button><button onclick="rq(\'all\')">کل دوره</button></div>'
  +'<button class="btn" onclick="rGo()">نمایش گزارش</button></div><div id="rout"></div>';
@@ -753,6 +753,42 @@ function dayCard(){var t=todayJ(),done=dayStatus(t),yd=addDays(t,-1),miss=[];
  +DAYT.map(function(x,i){return '<button style="padding:10px 4px;'+(done[i][1]?'border-color:#2f6b3f;background:#eef6ef':'')+'" onclick="dayGo(\''+x[0]+'\',\''+t+'\')">'+x[1]+' '+x[2]+'<small>'+(done[i][1]?'ثبت شد ✓':'ثبت نشده')+'</small></button>'}).join('')+'</div>';
  if(miss.length)h+='<div class="warn" style="margin-top:8px">دیروز ثبت نشده: '+miss.join('، ')+' <a onclick="dayGo(\''+(miss[0]==='دان'?'feed':'eggs')+'\',\''+yd+'\')" style="color:var(--pri);cursor:pointer">(ثبت کنید)</a></div>';
  return h+'</div>'}
+
+// ---------- جوجه‌آوری و ارسال‌ها ----------
+var HW0=null,HW1=null;
+function hatData(){
+ var days=Object.keys(S.eggs).sort(),last=days[days.length-1]||'',ship={},nS=0,tS=0;
+ days.forEach(function(d){var D=S.eggs[d],n=iv(D.sh);if(!n)return;var w=flockWeekOf(d),k=wdIdx(d)<3?w-1:w;(ship[k]=ship[k]||[]).push({d:d,n:n,p:(D.parts||[]).map(function(p){return p.d.slice(5)+':'+iv(p.n)}).join(' ')});nS++;tS+=n});
+ var ks=Object.keys(ship).map(Number).concat(Object.keys(S.chicks).map(Number)),rows=[];
+ if(!ks.length)return{rows:rows,nS:0,tS:0,last:last};
+ var a=Math.min.apply(0,ks),b=Math.max.apply(0,ks),cum=0;
+ for(var w=a;w<=b;w++){var L=ship[w]||[],den=L.reduce(function(t,x){return t+x.n},0),ch=S.chicks[w],done=!last||last>=addDays(wkStart(w+1),2);if(ch)cum+=ch;
+  rows.push({w:w,st:wkStart(w),ship:L,nShip:L.length,den:den,ch:ch,pct:(ch&&den&&done)?ch/den*100:null,cum:ch?cum:null,done:done})}
+ return{rows:rows,nS:nS,tS:tS,last:last}}
+function hatSet(w,v){v=en(v).replace(/[^0-9]/g,'');if(v==='')delete S.chicks[w];else S.chicks[w]=parseInt(v,10);save();hat()}
+function hat(){
+ title('جوجه‌آوری و ارسال‌ها');var H=hatData(),R=H.rows;
+ if(!R.length){$('app').innerHTML='<div class="card"><h2>جوجه‌آوری</h2><div class="hint">هنوز ارسالی به جوجه‌کشی ثبت نشده است.</div></div>';return}
+ if(HW0==null||HW0<R[0].w)HW0=R[0].w;if(HW1==null||HW1>R[R.length-1].w)HW1=R[R.length-1].w;
+ var rr=R.filter(function(x){return x.w>=HW0&&x.w<=HW1}),eg=0,sh=0,ns=0,ch=0,dn=0,cw=0;
+ rr.forEach(function(x){eg+=x.den;ns+=x.nShip;if(x.ch){ch+=x.ch;cw++;if(x.den&&x.done)dn+=x.den;}});
+ var chOk=rr.filter(function(x){return x.ch&&x.den&&x.done}),chS=chOk.reduce(function(t,x){return t+x.ch},0);
+ var miss=rr.filter(function(x){return !x.ch&&x.den&&x.done}).map(function(x){return x.w});
+ var ro=S.role==='audit';
+ var h='<div class="card"><div class="row"><div><label>از هفته‌ی سنی</label><input id="hw0" inputmode="numeric" value="'+fa(HW0)+'"></div><div><label>تا هفته‌ی سنی</label><input id="hw1" inputmode="numeric" value="'+fa(HW1)+'"></div></div><button class="btn" onclick="HW0=parseInt(en($(\'hw0\').value),10)||null;HW1=parseInt(en($(\'hw1\').value),10)||null;hat()">نمایش</button></div>'
+ +'<div class="card"><h2>خلاصه</h2><div class="sum"><div><b>'+fa(ns)+'</b><span>نوبت ارسال</span></div><div><b>'+fa(eg)+'</b><span>تخم ارسالی</span></div><div><b>'+fa(ch)+'</b><span>جوجه‌ی تولیدشده</span></div></div>'
+ +'<table><tr><td>درصد جوجه‌آوری (هفته‌های دارای جوجه و کامل)</td><td>'+(dn?fa((chS/dn*100).toFixed(1))+'٪':'—')+'</td></tr><tr><td>هفته‌های دارای جوجه‌ی ثبت‌شده</td><td>'+fa(cw)+' از '+fa(rr.length)+'</td></tr></table>'
+ +(miss.length?'<div class="warn">جوجه‌ی این هفته‌ها ثبت نشده است: '+fa(miss.join('، '))+'. عدد را از گزارش جوجه‌کشی در ستون «جوجه» وارد کنید.</div>':'')+'</div>';
+ h+='<div class="card eg"><h2>جدول هفتگی (بر اساس هفته‌ی تخم‌گذاری)</h2><div class="hint">تخم ارسالی هر هفته = جمعه و روزهای آخر همان هفته + ارسال‌های ابتدای هفته‌ی بعد (طبق قاعده‌ی مخرج). عدد جوجه را همین‌جا می‌توانید بنویسید.</div><table><tr><th>هفته</th><th>شروع</th><th>نوبت</th><th>تخم ارسالی</th><th>جوجه</th><th>درصد</th><th>تجمعی جوجه</th></tr>'
+ +rr.map(function(x){var cell=ro?fa(x.ch||'—'):'<input inputmode="numeric" style="width:78px" value="'+(x.ch?fa(x.ch):'')+'" placeholder="'+(x.done?'—':'منتظر')+'" onchange="hatSet('+x.w+',this.value)">';
+  return '<tr><td>'+fa(x.w)+'</td><td style="font-size:12px">'+fa(x.st.slice(5))+'</td><td>'+fa(x.nShip)+'</td><td>'+fa(x.den)+(x.done?'':'<small> (ناتمام)</small>')+'</td><td>'+cell+'</td><td>'+(x.pct!=null?fa(x.pct.toFixed(1)):'—')+'</td><td>'+(x.cum!=null?fa(x.cum):'—')+'</td></tr>'}).join('')+'</table></div>';
+ var A=rr.filter(function(x){return x.ch}).map(function(x){return[x.w,x.ch]}),P=rr.filter(function(x){return x.pct!=null}).map(function(x){return[x.w,x.pct]});
+ h+=lineChart('جوجه‌ی تولیدشده در هفته',A,[],0)+lineChart('درصد جوجه‌آوری',P,rr.map(function(x){return[x.w,stdOf(x.w,2,1)]}).filter(function(p){return p[1]!=null}),1);
+ h+='<details class="card"><summary><b>نوبت‌های ارسال و تاریخ تولید تخم‌ها</b></summary><table><tr><th>تاریخ ارسال</th><th>تعداد</th><th>تاریخ تولید: تعداد</th></tr>'
+ +rr.reduce(function(a,x){return a.concat(x.ship)},[]).map(function(x){return '<tr><td>'+fa(x.d)+'</td><td>'+fa(x.n)+'</td><td style="font-size:12px">'+fa(x.p)+'</td></tr>'}).join('')+'</table></details>';
+ h+='<button class="btn" onclick="domCsv(\'hatch\')">ذخیره‌ی خروجی (برای اکسل)</button><button class="btn sec" onclick="hatPrint()">چاپ A4</button>';
+ $('app').innerHTML=h;window._HT=h}
+function hatPrint(){var pa=$('printarea');pa.className='';pa.innerHTML='<h2 style="text-align:center">'+fnLogo(34)+esc(S.farmName)+'</h2><h3 style="text-align:center">گزارش جوجه‌آوری و ارسال‌ها</h3>'+window._HT.replace(/<button[^>]*>[^<]*<\/button>/g,'').replace(/<input[^>]*value="([^"]*)"[^>]*>/g,'$1');window.print()}
 function whWeekOfDate(d){return Math.floor(daysBetween(parseJ(S.wh.cfg.start),parseJ(d))/7)+1}
 function whRange(w){var f=addDays(S.wh.cfg.start,(w-1)*7);return[f,addDays(f,6)]}
 function whCanEdit(w){if(S.role==='audit')return false;if(S.role==='admin')return true;var c=whWeekOfDate(todayJ());return w>=c-1}
